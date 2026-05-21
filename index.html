@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>City HR Department — Employee Self-Service Portal | Azure Infrastructure</title>
+<meta name="description" content="Enterprise-grade secure Azure cloud infrastructure for City HR Department. Azure VNet, NSG, VMs, Blob Storage, RBAC, Backup, Policy — East Asia."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#03060f;--bg2:#070d1a;--bg3:#0a1220;
+  --cyan:#00d4ff;--azure:#0078d4;--purple:#7c3aed;
+  --orange:#f59e0b;--pink:#ec4899;--green:#10b981;
+  --red:#ef4444;--yellow:#fbbf24;--white:#ddeeff;
+  --muted:#6b82a8;--muted2:#3d5070;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--white);font-family:'Inter',sans-serif;line-height:1.65;overflow-x:hidden}
+::selection{background:rgba(0,212,255,.3);color:#fff}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(0,120,212,.5);border-radius:3px}
+
+/* Particles */
+#pc{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{
+  position:sticky;top:0;z-index:900;
+  height:62px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;
+  background:rgba(3,6,15,.92);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(0,212,255,.12);
+}
+.nav-brand{display:flex;align-items:center;gap:9px;text-decoration:none}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
+.nav-brand-text{font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;color:var(--cyan);letter-spacing:.05em}
+.nav-links{list-style:none;display:flex;gap:2px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.68rem;font-weight:600;padding:5px 9px;border-radius:6px;transition:all .2s;text-transform:uppercase;letter-spacing:.04em}
+.nav-links a:hover{color:var(--cyan);background:rgba(0,212,255,.1)}
+.nav-tag{font-family:'IBM Plex Mono',monospace;font-size:.67rem;font-weight:700;padding:4px 12px;border-radius:20px;background:linear-gradient(135deg,rgba(0,120,212,.25),rgba(0,212,255,.18));border:1px solid rgba(0,212,255,.25);color:var(--cyan)}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:90px 2rem}
+.wrap{max-width:1280px;margin:0 auto}
+.sec-label{font-family:'IBM Plex Mono',monospace;font-size:.63rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);margin-bottom:.5rem}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:800;line-height:1.2;margin-bottom:.9rem}
+.sec-desc{color:var(--muted);font-size:.95rem;max-width:680px;margin-bottom:2.5rem;line-height:1.85}
+.gtext{background:linear-gradient(135deg,var(--cyan),var(--azure));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* SCROLL FADE */
+.anim{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.anim.show{opacity:1;transform:translateY(0)}
+
+/* GLASS CARD */
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);border-radius:14px;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-5px)}
+.c-cyan:hover{box-shadow:0 8px 40px rgba(0,212,255,.1),0 0 0 1px rgba(0,212,255,.3)}
+.c-azure:hover{box-shadow:0 8px 40px rgba(0,120,212,.1),0 0 0 1px rgba(0,120,212,.3)}
+.c-purple:hover{box-shadow:0 8px 40px rgba(124,58,237,.15),0 0 0 1px rgba(124,58,237,.35)}
+.c-green:hover{box-shadow:0 8px 40px rgba(16,185,129,.12),0 0 0 1px rgba(16,185,129,.35)}
+.c-orange:hover{box-shadow:0 8px 40px rgba(245,158,11,.1),0 0 0 1px rgba(245,158,11,.35)}
+.c-pink:hover{box-shadow:0 8px 40px rgba(236,72,153,.12),0 0 0 1px rgba(236,72,153,.35)}
+.c-red:hover{box-shadow:0 8px 40px rgba(239,68,68,.1),0 0 0 1px rgba(239,68,68,.35)}
+
+/* HERO */
+#hero{
+  min-height:100vh;display:flex;align-items:center;padding:0 2rem;
+  background:radial-gradient(ellipse 65% 50% at 50% 0%,rgba(0,120,212,.14) 0%,transparent 70%);
+}
+.hero-inner{max-width:1280px;margin:0 auto;width:100%;position:relative}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.22);
+  padding:5px 15px;border-radius:20px;margin-bottom:1.5rem;
+  font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--cyan);letter-spacing:.1em;
+}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(3rem,8vw,6rem);font-weight:900;line-height:1.0}
+.hero-sub{font-family:'Orbitron',sans-serif;font-size:clamp(1.1rem,3vw,2rem);font-weight:600;color:var(--azure);margin-top:.4rem}
+.hero-tag{font-size:1rem;color:var(--muted);margin-top:1rem;font-style:italic}
+.hero-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:1.8rem}
+.hbg{font-family:'IBM Plex Mono',monospace;font-size:.7rem;padding:5px 13px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--white)}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.5rem}
+.pill{font-size:.76rem;font-weight:700;padding:7px 16px;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);cursor:default;transition:all .25s}
+.pill:hover{transform:translateY(-3px)}
+.p-c{border-color:rgba(0,212,255,.35);color:var(--cyan)}
+.p-a{border-color:rgba(0,120,212,.35);color:#5aaeff}
+.p-p{border-color:rgba(124,58,237,.35);color:#a78bfa}
+.p-g{border-color:rgba(16,185,129,.35);color:var(--green)}
+.p-o{border-color:rgba(245,158,11,.35);color:var(--orange)}
+.p-pk{border-color:rgba(236,72,153,.35);color:var(--pink)}
+.p-r{border-color:rgba(239,68,68,.35);color:var(--red)}
+.p-y{border-color:rgba(251,191,36,.35);color:var(--yellow)}
+
+/* hero SVG */
+.hero-svg{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:min(480px,40vw);opacity:.12;pointer-events:none;animation:hvfloat 7s ease-in-out infinite}
+@keyframes hvfloat{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 18px))}}
+
+/* OVERVIEW CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:.78rem;font-weight:700;padding:8px 18px;border-radius:22px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.22);color:var(--cyan);cursor:default;transition:all .25s}
+.chip:hover{background:rgba(0,212,255,.12);transform:translateY(-3px)}
+
+/* OBJECTIVES */
+.obj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.3rem}
+.obj-card{padding:1.8rem 1.5rem;border-radius:14px;text-align:center}
+.obj-icon{font-size:2.3rem;margin-bottom:.8rem;display:block}
+.obj-card h3{font-family:'Orbitron',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:.5rem}
+.obj-card p{font-size:.82rem;color:var(--muted);line-height:1.6}
+
+/* ===========================
+   ARCHITECTURE IMAGE
+   =========================== */
+#arch-section{padding:80px 0}
+#arch-section .wrap{max-width:1480px}
+.arch-img-wrap{
+  position:relative;
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid rgba(0,212,255,.18);
+  box-shadow:0 0 60px rgba(0,120,212,.18), 0 0 120px rgba(0,212,255,.07);
+  transition:box-shadow .4s, transform .4s;
+  cursor:zoom-in;
+  background:#04090e;
+}
+.arch-img-wrap:hover{
+  box-shadow:0 0 80px rgba(0,212,255,.28), 0 0 160px rgba(0,120,212,.14);
+  transform:translateY(-4px);
+}
+.arch-img-wrap img{
+  width:100%;display:block;
+  transition:transform .5s ease;
+}
+.arch-img-wrap:hover img{transform:scale(1.01)}
+.arch-img-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.85rem 1.6rem;
+  background:rgba(3,8,20,.96);
+  border-top:1px solid rgba(0,212,255,.1);
+  flex-wrap:wrap;gap:.6rem;
+}
+.arch-img-title{
+  font-family:'Orbitron',sans-serif;font-size:.8rem;font-weight:700;color:var(--cyan);
+}
+.arch-img-sub{
+  font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted);
+}
+.arch-img-badge{
+  font-family:'IBM Plex Mono',monospace;font-size:.6rem;font-weight:700;
+  padding:3px 12px;border-radius:20px;
+  background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.22);color:var(--cyan);
+}
+/* Lightbox */
+#arch-lightbox{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(8px);
+  align-items:center;justify-content:center;
+  cursor:zoom-out;
+}
+#arch-lightbox.open{display:flex;animation:lbfade .2s ease}
+@keyframes lbfade{from{opacity:0}to{opacity:1}}
+#arch-lightbox img{
+  max-width:96vw;max-height:92vh;
+  border-radius:12px;
+  border:1px solid rgba(0,212,255,.2);
+  box-shadow:0 0 80px rgba(0,120,212,.3);
+}
+
+/* TOOLTIP */
+#tt{
+  position:fixed;z-index:9999;width:285px;
+  background:rgba(3,8,20,.97);
+  border:1px solid rgba(0,212,255,.28);border-radius:13px;
+  padding:14px 17px;pointer-events:none;
+  opacity:0;transform:translateY(7px) scale(.96);
+  transition:opacity .15s,transform .15s;
+  box-shadow:0 18px 55px rgba(0,0,0,.75);
+  backdrop-filter:blur(16px);
+}
+#tt.on{opacity:1;transform:translateY(0) scale(1)}
+.tt-hd{font-family:'IBM Plex Mono',monospace;font-size:.64rem;color:var(--muted);padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.tt-lbl{font-family:'IBM Plex Mono',monospace;font-size:.57rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:3px}
+.tt-lbl-p{color:var(--cyan)} .tt-lbl-c{color:var(--orange);margin-top:8px}
+.tt-p{font-size:.84rem;color:#fff;line-height:1.45}
+.tt-c{font-size:.78rem;color:#d4a050;line-height:1.45}
+
+/* NSG */
+.nsg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:1.3rem;margin-bottom:2.5rem}
+.nsg-card{padding:1.5rem;border-radius:13px}
+.nsg-card h3{font-family:'Orbitron',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:.4rem}
+.nsg-card p{font-size:.8rem;color:var(--muted);line-height:1.65}
+table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden}
+th{background:rgba(255,255,255,.05);padding:9px 14px;font-family:'IBM Plex Mono',monospace;font-size:.63rem;font-weight:700;text-align:left;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+td{padding:9px 14px;font-size:.82rem;border-top:1px solid rgba(255,255,255,.04)}
+.ra{background:rgba(16,185,129,.05)} .ra td:last-child{color:var(--green);font-weight:700}
+.rb{background:rgba(239,68,68,.05)} .rb td:last-child{color:var(--red);font-weight:700}
+.codeblk{background:rgba(0,0,0,.55);border:1px solid rgba(0,212,255,.12);border-radius:12px;padding:1rem 1.4rem;margin-top:1.8rem;font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:#a8e8ff;overflow-x:auto;position:relative}
+.codeblk::before{content:'PowerShell';position:absolute;top:-10px;left:18px;background:var(--bg2);color:var(--cyan);font-size:.6rem;font-weight:700;padding:0 8px;letter-spacing:.1em}
+.kw{color:#c792ea}.fl{color:#f78c6c}.st{color:#c3e88d}
+
+/* VMs */
+.vm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.3rem}
+.vmc{padding:1.8rem;border-radius:14px}
+.vmc-hd{display:flex;align-items:center;gap:10px;margin-bottom:1.2rem}
+.vmc-icon{font-size:1.9rem}
+.vmc-name{font-family:'Orbitron',sans-serif;font-size:.94rem;font-weight:700}
+.vrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.vrow:last-child{border:none}
+.vrl{font-family:'IBM Plex Mono',monospace;font-size:.69rem;color:var(--muted)}
+.vrv{font-family:'IBM Plex Mono',monospace;font-size:.73rem;font-weight:600}
+
+/* RBAC */
+.rbac-cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+@media(max-width:720px){.rbac-cols{grid-template-columns:1fr}}
+.ruc{padding:1.1rem 1.4rem;border-radius:12px;display:flex;align-items:center;gap:10px;margin-bottom:.9rem}
+.ruc-icon{font-size:1.4rem}
+.ruc-name{font-family:'IBM Plex Mono',monospace;font-size:.82rem;font-weight:600}
+.ruc-role{font-size:.74rem;color:var(--muted)}
+.rac{padding:1.2rem 1.4rem;border-radius:12px;margin-bottom:.9rem}
+.rac-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem}
+.rac-user{font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:700}
+.rac-badge{font-size:.64rem;font-weight:700;font-family:'IBM Plex Mono',monospace;padding:2px 9px;border-radius:7px}
+.rac-scope{font-size:.72rem;color:var(--muted);margin-bottom:.5rem}
+.rac-perms{display:flex;flex-wrap:wrap;gap:5px}
+.rac-perms span{background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.25);padding:2px 8px;border-radius:6px;font-size:.68rem;color:var(--green)}
+.lp{display:inline-flex;align-items:center;gap:6px;margin-top:1rem;background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(16,185,129,.1));border:1px solid rgba(245,158,11,.27);padding:5px 14px;border-radius:20px;font-size:.78rem;font-weight:700;color:var(--orange)}
+
+/* STORAGE */
+.stor-hd{background:rgba(0,120,212,.07);border:1px solid rgba(0,120,212,.2);border-radius:12px;padding:1.2rem 1.8rem;display:flex;flex-wrap:wrap;gap:2rem;align-items:center;margin-bottom:1.8rem}
+.si-l{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.09em}
+.si-v{font-family:'IBM Plex Mono',monospace;font-size:.88rem;font-weight:600;margin-top:2px}
+.cont-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(278px,1fr));gap:1.3rem}
+.cc{padding:1.8rem;border-radius:14px}
+.cc-name{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.9rem;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sas-lbl{font-size:.67rem;font-weight:700;font-family:'IBM Plex Mono',monospace;padding:3px 11px;border-radius:7px;display:inline-flex;align-items:center;gap:5px;margin-bottom:.8rem}
+.sens{font-size:.64rem;font-weight:700;padding:2px 9px;border-radius:9px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:var(--red)}
+
+/* BACKUP */
+.bk-cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center}
+@media(max-width:720px){.bk-cols{grid-template-columns:1fr}}
+.bk-vault{padding:2rem;border-radius:14px}
+.bk-name{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:1.3rem}
+.bk-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.84rem}
+.bk-row:last-of-type{border:none}
+.ben-chips{display:flex;flex-wrap:wrap;gap:9px}
+.ben-chip{background:rgba(236,72,153,.07);border:1px solid rgba(236,72,153,.22);padding:7px 16px;border-radius:20px;font-size:.78rem;font-weight:600;color:var(--pink)}
+
+/* POLICY */
+.pol-card{padding:2rem;border-radius:14px;border:1.5px solid rgba(239,68,68,.3);background:rgba(239,68,68,.03)}
+.pol-hd{display:flex;align-items:center;gap:12px;margin-bottom:1.3rem}
+.pol-icon{font-size:1.8rem}
+.pol-name{font-family:'Orbitron',sans-serif;font-size:.9rem;font-weight:700}
+.pol-code{background:rgba(0,0,0,.55);border:1px solid rgba(239,68,68,.17);border-radius:10px;padding:1rem 1.3rem;margin:1.3rem 0;font-family:'IBM Plex Mono',monospace;font-size:.8rem;line-height:1.85}
+.pol-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.3rem}
+.pol-chip{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);padding:5px 14px;border-radius:20px;font-size:.74rem;font-weight:600;color:#fc8181}
+
+/* CHECKLIST */
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(192px,1fr));gap:.9rem}
+.ck-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);border-radius:11px;padding:1.1rem;display:flex;align-items:center;gap:9px;transition:all .25s}
+.ck-item:hover{transform:translateY(-4px);border-color:rgba(16,185,129,.38);box-shadow:0 8px 30px rgba(16,185,129,.09)}
+.ck-icon{font-size:1.2rem;flex-shrink:0}
+.ck-text{font-size:.8rem;font-weight:600}
+
+/* FOOTER */
+footer{position:relative;z-index:1;background:rgba(3,6,15,.96);border-top:1px solid rgba(0,212,255,.09);padding:3rem 2rem;text-align:center}
+.ft-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:1.4rem}
+.ft-badge{background:rgba(0,120,212,.08);border:1px solid rgba(0,120,212,.2);padding:5px 13px;border-radius:20px;font-size:.72rem;font-weight:600;color:#60a5fa;transition:all .2s}
+.ft-badge:hover{background:rgba(0,120,212,.16);transform:translateY(-2px)}
+.ft-text{color:var(--muted);font-size:.83rem}
+.ft-copy{color:var(--muted2);font-size:.7rem;margin-top:.4rem;font-family:'IBM Plex Mono',monospace}
+
+@media(max-width:840px){
+  .nav-links,.nav-tag{display:none}
+  .hero-svg{display:none}
+  section{padding:65px 1.2rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="pc"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-brand">
+    <div class="nav-dot"></div>
+    <span class="nav-brand-text">CityHR · Azure</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#objectives">Goals</a></li>
+    <li><a href="#arch-section">Architecture</a></li>
+    <li><a href="#nsg">NSG</a></li>
+    <li><a href="#vms">VMs</a></li>
+    <li><a href="#rbac">RBAC</a></li>
+    <li><a href="#storage">Storage</a></li>
+    <li><a href="#backup">Backup</a></li>
+    <li><a href="#policy">Policy</a></li>
+    <li><a href="#security">Security</a></li>
+  </ul>
+  <div class="nav-tag">East Asia · RG-CityHR</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <svg class="hero-svg" viewBox="0 0 540 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="55" y="80" width="430" height="275" rx="18" stroke="#00d4ff" stroke-width="1.2" stroke-dasharray="10 5" opacity=".55"/>
+    <rect x="95" y="120" width="125" height="80" rx="9" stroke="#0078d4" stroke-width="1.2" fill="rgba(0,120,212,.07)"/>
+    <rect x="255" y="120" width="125" height="80" rx="9" stroke="#7c3aed" stroke-width="1.2" fill="rgba(124,58,237,.07)"/>
+    <rect x="95" y="240" width="125" height="75" rx="9" stroke="#10b981" stroke-width="1.2" fill="rgba(16,185,129,.07)"/>
+    <rect x="255" y="240" width="125" height="75" rx="9" stroke="#f59e0b" stroke-width="1.2" fill="rgba(245,158,11,.07)"/>
+    <line x1="157" y1="200" x2="157" y2="240" stroke="#00d4ff" stroke-width="1" stroke-dasharray="5 3"/>
+    <line x1="317" y1="200" x2="317" y2="240" stroke="#a78bfa" stroke-width="1" stroke-dasharray="5 3"/>
+    <line x1="220" y1="160" x2="255" y2="160" stroke="#00d4ff" stroke-width="1" stroke-dasharray="5 3"/>
+    <line x1="220" y1="278" x2="255" y2="278" stroke="#10b981" stroke-width="1" stroke-dasharray="5 3"/>
+    <circle cx="157" cy="160" r="4" fill="#00d4ff"/>
+    <circle cx="317" cy="160" r="4" fill="#a78bfa"/>
+    <circle cx="157" cy="278" r="4" fill="#10b981"/>
+    <circle cx="317" cy="278" r="4" fill="#f59e0b"/>
+    <circle cx="270" cy="42" r="20" stroke="#ec4899" stroke-width="1.3" fill="rgba(236,72,153,.08)"/>
+    <text x="261" y="47" fill="#ec4899" font-size="13" font-family="monospace">🌐</text>
+    <line x1="270" y1="62" x2="270" y2="80" stroke="#ec4899" stroke-width="1" stroke-dasharray="4 3"/>
+    <ellipse cx="270" cy="390" rx="188" ry="13" stroke="rgba(0,212,255,.22)" stroke-width="1" fill="none"/>
+  </svg>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">⚡ &nbsp;Enterprise Azure Cloud Infrastructure · 2025</div>
+    <h1 class="hero-title">
+      <span class="gtext">City HR</span><br/>Department
+    </h1>
+    <div class="hero-sub">Employee Self-Service Portal</div>
+    <p class="hero-tag">Enterprise-Grade Secure Azure Cloud Infrastructure · East Asia</p>
+    <div class="hero-badges">
+      <span class="hbg">🌏 East Asia</span>
+      <span class="hbg">📦 RG-CityHR</span>
+      <span class="hbg">🪟 Windows Server 2022</span>
+      <span class="hbg">⚙️ Standard_B1s</span>
+    </div>
+    <div class="hero-pills">
+      <span class="pill p-c">Azure VNet</span>
+      <span class="pill p-r">NSG</span>
+      <span class="pill p-y">Azure VMs</span>
+      <span class="pill p-a">Blob Storage</span>
+      <span class="pill p-o">RBAC</span>
+      <span class="pill p-g">Azure Backup</span>
+      <span class="pill p-p">Azure Policy</span>
+      <span class="pill p-pk">Entra ID</span>
+    </div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="wrap">
+    <div class="anim">
+      <div class="sec-label">// 01 · Project Overview</div>
+      <h2 class="sec-title">What Was <span class="gtext">Built</span></h2>
+      <p class="sec-desc">A fully isolated, enterprise-grade Azure cloud environment for the City HR Department. The infrastructure enforces strict network segmentation, identity-based access control, secure temporary storage sharing, automated VM backups, and governance policy.</p>
+    </div>
+    <div class="chips anim">
+      <span class="chip">Azure Networking</span>
+      <span class="chip">Subnet Segmentation</span>
+      <span class="chip">NSG Traffic Filtering</span>
+      <span class="chip">VM Deployment</span>
+      <span class="chip">Controlled Communication</span>
+      <span class="chip">Blob Storage Security</span>
+      <span class="chip">SAS Token Implementation</span>
+      <span class="chip">RBAC Access Control</span>
+      <span class="chip">Backup &amp; Disaster Recovery</span>
+      <span class="chip">Azure Policy Governance</span>
+      <span class="chip">Enterprise Architecture Practices</span>
+    </div>
+  </div>
+</section>
+
+<!-- OBJECTIVES -->
+<section id="objectives">
+  <div class="wrap">
+    <div class="anim">
+      <div class="sec-label">// 02 · Objectives</div>
+      <h2 class="sec-title">Project <span class="gtext">Goals</span></h2>
+    </div>
+    <div class="obj-grid">
+      <div class="card c-azure obj-card anim"><span class="obj-icon">🏢</span><h3>HR Communication Hierarchy</h3><p>Controlled pathways: HR Head ↔ Manager ↔ Employee via NSG-enforced subnet rules per department.</p></div>
+      <div class="card c-azure obj-card anim"><span class="obj-icon">🔒</span><h3>Secure Blob Storage</h3><p>Private Blob containers for payslips and contracts — no anonymous access, no public endpoints.</p></div>
+      <div class="card c-orange obj-card anim"><span class="obj-icon">🔑</span><h3>SAS Token Access</h3><p>Time-limited SAS tokens: 24h for payslips, 1h for highly sensitive contracts — expiring only.</p></div>
+      <div class="card c-purple obj-card anim"><span class="obj-icon">👤</span><h3>RBAC Least Privilege</h3><p>VM Contributor for managers, VM User Login for officers — minimum permissions per VM scope.</p></div>
+      <div class="card c-pink obj-card anim"><span class="obj-icon">🛡️</span><h3>Backup &amp; Governance</h3><p>Daily VM backups with 7-day retention + custom Azure Policy blocking Production deployments.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="arch-section">
+  <div class="wrap">
+    <div class="anim" style="padding:0 1rem 0">
+      <div class="sec-label">// 03 · Architecture Diagram</div>
+      <h2 class="sec-title">Infrastructure <span class="gtext">Diagram</span></h2>
+      <p class="sec-desc">Complete Azure architecture for the City HR Department Employee Self-Service Portal — click image to enlarge.</p>
+    </div>
+
+    <div class="arch-img-wrap anim" id="archImgWrap">
+      <img src="img.png" alt="City HR Department – Employee Self-Service Portal – Azure Architecture Diagram"/>
+      <div class="arch-img-bar">
+        <div>
+          <div class="arch-img-title">⚡ City HR Department — Employee Self-Service Portal</div>
+          <div class="arch-img-sub">Enterprise HR Infrastructure on Microsoft Azure · East Asia · RG-CityHR · CityNet 10.9.0.0/16</div>
+        </div>
+        <span class="arch-img-badge">🔍 Click to zoom</span>
+      </div>
+    </div><!-- /arch-img-wrap -->
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div id="arch-lightbox">
+  <img src="img.png" alt="Azure Architecture Diagram – Full View"/>
+</div>
+
+<!-- NSG -->
+<section id="nsg">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 04 · NSG Rules</div><h2 class="sec-title">Network Security <span class="gtext">Groups</span></h2><p class="sec-desc">Each subnet has its own NSG enforcing department-level traffic isolation using TCP and ICMP rules.</p></div>
+    <div class="nsg-grid anim">
+      <div class="nsg-card card c-red"><h3 style="color:#fc8181">🔴 HRHead-NSG</h3><p>Governs HRHead-Subnet (10.0.1.0/24). Allows ICMP &amp; TCP to Manager and Employee subnets. No inbound block restrictions from within CityNet.</p></div>
+      <div class="nsg-card card c-orange"><h3 style="color:var(--orange)">🟠 Manager-NSG</h3><p>Governs Manager-Subnet (10.0.2.0/24). Allows bidirectional TCP/ICMP with HR Head and Employee subnets inside CityNet.</p></div>
+      <div class="nsg-card card c-cyan"><h3 style="color:var(--cyan)">🔵 Employee-NSG</h3><p>Governs Employee-Subnet (10.0.3.0/24). Allows traffic to HR Head only. <strong style="color:var(--red)">DENIES Employee → Manager</strong> by explicit priority rule.</p></div>
+    </div>
+    <div class="anim">
+      <table>
+        <thead><tr><th>Source</th><th>Destination</th><th>Protocol</th><th>Direction</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr class="ra"><td>HR-Head-VM</td><td>Manager-VM</td><td>ICMP + TCP</td><td>Bidirectional</td><td>✅ Allowed</td></tr>
+          <tr class="ra"><td>HR-Head-VM</td><td>Employee-VM</td><td>ICMP + TCP</td><td>Bidirectional</td><td>✅ Allowed</td></tr>
+          <tr class="ra"><td>Manager-VM</td><td>Employee-VM</td><td>ICMP + TCP</td><td>Manager → Employee</td><td>✅ Allowed</td></tr>
+          <tr class="ra"><td>Employee-VM</td><td>HR-Head-VM</td><td>ICMP + TCP</td><td>Employee → HR Head</td><td>✅ Allowed</td></tr>
+          <tr class="rb"><td>Employee-VM</td><td>Manager-VM</td><td>All Traffic</td><td>Employee → Manager</td><td>❌ DENIED · NSG Rule</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="codeblk anim"><span class="kw">Enable-NetFirewallRule</span> <span class="fl">-Name</span> <span class="st">FPS-ICMP4-ERQ-In</span></div>
+  </div>
+</section>
+
+<!-- VMs -->
+<section id="vms">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 05 · Virtual Machines</div><h2 class="sec-title">Azure <span class="gtext">Virtual Machines</span></h2><p class="sec-desc">Three Windows Server 2022 VMs across isolated subnets with dedicated NICs and static private IPs.</p></div>
+    <div class="vm-grid">
+      <div class="vmc card c-orange anim">
+        <div class="vmc-hd"><div class="vmc-icon">💻</div><div class="vmc-name" style="color:var(--yellow)">HR-Head-VM</div></div>
+        <div class="vrow"><span class="vrl">Subnet</span><span class="vrv" style="color:var(--green)">HRHead-Subnet</span></div>
+        <div class="vrow"><span class="vrl">Private IP</span><span class="vrv" style="color:var(--cyan)">10.0.1.4</span></div>
+        <div class="vrow"><span class="vrl">NIC</span><span class="vrv">NIC-HRHead</span></div>
+        <div class="vrow"><span class="vrl">Public IP</span><span class="vrv" style="color:var(--orange)">🌐 Assigned</span></div>
+        <div class="vrow"><span class="vrl">OS</span><span class="vrv">Windows Server 2022</span></div>
+        <div class="vrow"><span class="vrl">Size</span><span class="vrv">Standard_B1s</span></div>
+        <div class="vrow"><span class="vrl">Storage</span><span class="vrv" style="color:var(--pink)">payslips + contracts</span></div>
+      </div>
+      <div class="vmc card c-cyan anim">
+        <div class="vmc-hd"><div class="vmc-icon">💻</div><div class="vmc-name" style="color:var(--orange)">Manager-VM</div></div>
+        <div class="vrow"><span class="vrl">Subnet</span><span class="vrv" style="color:var(--green)">Manager-Subnet</span></div>
+        <div class="vrow"><span class="vrl">Private IP</span><span class="vrv" style="color:var(--cyan)">10.0.2.4</span></div>
+        <div class="vrow"><span class="vrl">NIC</span><span class="vrv">NIC-Manager</span></div>
+        <div class="vrow"><span class="vrl">Public IP</span><span class="vrv" style="color:var(--muted)">🔒 Private Only</span></div>
+        <div class="vrow"><span class="vrl">OS</span><span class="vrv">Windows Server 2022</span></div>
+        <div class="vrow"><span class="vrl">Size</span><span class="vrv">Standard_B1s</span></div>
+        <div class="vrow"><span class="vrl">Storage</span><span class="vrv" style="color:var(--pink)">payslips only</span></div>
+      </div>
+      <div class="vmc card c-purple anim">
+        <div class="vmc-hd"><div class="vmc-icon">💻</div><div class="vmc-name" style="color:var(--cyan)">Employee-VM</div></div>
+        <div class="vrow"><span class="vrl">Subnet</span><span class="vrv" style="color:var(--green)">Employee-Subnet</span></div>
+        <div class="vrow"><span class="vrl">Private IP</span><span class="vrv" style="color:var(--cyan)">10.0.3.4</span></div>
+        <div class="vrow"><span class="vrl">NIC</span><span class="vrv">NIC-Employee</span></div>
+        <div class="vrow"><span class="vrl">Public IP</span><span class="vrv" style="color:var(--muted)">🔒 Private Only</span></div>
+        <div class="vrow"><span class="vrl">OS</span><span class="vrv">Windows Server 2022</span></div>
+        <div class="vrow"><span class="vrl">Size</span><span class="vrv">Standard_B1s</span></div>
+        <div class="vrow"><span class="vrl">NSG Block</span><span class="vrv" style="color:var(--red)">→ Manager DENIED</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RBAC -->
+<section id="rbac">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 06 · Entra ID &amp; RBAC</div><h2 class="sec-title">Identity &amp; <span class="gtext">Access Control</span></h2></div>
+    <div class="rbac-cols">
+      <div class="anim">
+        <h3 style="font-family:'Orbitron',sans-serif;font-size:.78rem;color:var(--muted);margin-bottom:1rem">USERS &amp; GROUP</h3>
+        <div class="ruc card c-purple"><div class="ruc-icon">👤</div><div><div class="ruc-name">hr.manager</div><div class="ruc-role">Infrastructure Management</div></div></div>
+        <div class="ruc card c-azure"><div class="ruc-icon">👤</div><div><div class="ruc-name">hr.officer</div><div class="ruc-role">Limited HR VM Access</div></div></div>
+        <div class="ruc card c-cyan"><div class="ruc-icon">👥</div><div><div class="ruc-name">HRGroup</div><div class="ruc-role">Security Group · Both Members</div></div></div>
+        <div class="lp">⚡ Least Privilege Model</div>
+      </div>
+      <div class="anim">
+        <h3 style="font-family:'Orbitron',sans-serif;font-size:.78rem;color:var(--muted);margin-bottom:1rem">RBAC ASSIGNMENTS</h3>
+        <div class="rac card c-orange">
+          <div class="rac-hd"><span class="rac-user">hr.manager</span><span class="rac-badge" style="background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.28);color:var(--orange)">VM Contributor</span></div>
+          <div class="rac-scope">HR-Head-VM + Manager-VM</div>
+          <div class="rac-perms"><span>Start</span><span>Stop</span><span>Restart</span><span>Manage</span></div>
+        </div>
+        <div class="rac card c-purple">
+          <div class="rac-hd"><span class="rac-user">hr.officer</span><span class="rac-badge" style="background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.28);color:#a78bfa">VM User Login</span></div>
+          <div class="rac-scope">HR-Head-VM only</div>
+          <div class="rac-perms"><span>RDP Login Only</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORAGE -->
+<section id="storage">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 07 · Blob Storage</div><h2 class="sec-title">Secure <span class="gtext">Storage</span></h2></div>
+    <div class="stor-hd anim">
+      <div><div class="si-l">Account</div><div class="si-v">cityhrstorage</div></div>
+      <div><div class="si-l">Redundancy</div><div class="si-v">Standard LRS</div></div>
+      <div><div class="si-l">Region</div><div class="si-v">🌏 East Asia</div></div>
+      <div><div class="si-l">Access</div><div class="si-v" style="color:var(--red)">🔒 Private</div></div>
+      <div><div class="si-l">Anonymous</div><div class="si-v" style="color:var(--red)">❌ Disabled</div></div>
+    </div>
+    <div class="cont-grid">
+      <div class="cc card c-pink anim">
+        <div class="cc-name">📄 payslips</div>
+        <div class="sas-lbl" style="background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.28);color:var(--green)">🔑 SAS Token · Read Only</div>
+        <div class="vrow"><span class="vrl">Expiry</span><span class="vrv" style="color:var(--orange)">24 Hours</span></div>
+        <div class="vrow"><span class="vrl">Access</span><span class="vrv">HR Head + Manager</span></div>
+        <div class="vrow"><span class="vrl">Contents</span><span class="vrv">Employee Salary Slips</span></div>
+        <div class="vrow"><span class="vrl">Public</span><span class="vrv" style="color:var(--red)">❌ None</span></div>
+      </div>
+      <div class="cc card c-red anim">
+        <div class="cc-name">📝 contracts <span class="sens">🔴 Highly Sensitive</span></div>
+        <div class="sas-lbl" style="background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.28);color:var(--red)">🔑 SAS Token · Read Only</div>
+        <div class="vrow"><span class="vrl">Expiry</span><span class="vrv" style="color:var(--red)">1 Hour Only</span></div>
+        <div class="vrow"><span class="vrl">Access</span><span class="vrv">HR Head Only</span></div>
+        <div class="vrow"><span class="vrl">Contents</span><span class="vrv">Sensitive HR Contracts</span></div>
+        <div class="vrow"><span class="vrl">Public</span><span class="vrv" style="color:var(--red)">❌ None</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BACKUP -->
+<section id="backup">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 08 · Backup &amp; Recovery</div><h2 class="sec-title">Disaster <span class="gtext">Recovery</span></h2></div>
+    <div class="bk-cols">
+      <div class="bk-vault card c-pink anim">
+        <div class="bk-name" style="color:var(--pink)">🛡️ CityHallVault</div>
+        <div class="bk-row"><span>📦</span><span>Recovery Services Vault</span></div>
+        <div class="bk-row"><span>💻</span><span><strong>HR-Head-VM</strong> · Protected</span></div>
+        <div class="bk-row"><span>💻</span><span><strong>Manager-VM</strong> · Protected</span></div>
+        <div class="bk-row"><span>🗓️</span><span>Schedule: <strong>Daily</strong></span></div>
+        <div class="bk-row"><span>🗃️</span><span>Retention: <strong>7 Days</strong></span></div>
+        <div class="bk-row"><span>🌏</span><span>Region: <strong>East Asia</strong></span></div>
+      </div>
+      <div class="anim">
+        <h3 style="font-family:'Orbitron',sans-serif;font-size:.8rem;color:var(--muted);margin-bottom:1.2rem">PROTECTION BENEFITS</h3>
+        <div class="ben-chips">
+          <span class="ben-chip">🔄 Disaster Recovery</span>
+          <span class="ben-chip">📈 Business Continuity</span>
+          <span class="ben-chip">🏗️ Infrastructure Protection</span>
+        </div>
+        <div style="margin-top:1.8rem;padding:1.4rem;background:rgba(236,72,153,.05);border:1px solid rgba(236,72,153,.17);border-radius:12px">
+          <p style="font-size:.87rem;line-height:1.78;color:var(--muted)">The <strong style="color:var(--pink)">CityHallVault</strong> Recovery Services Vault provides automated daily snapshots of HR-Head-VM and Manager-VM. With 7-day retention, the organization can recover from accidental deletion, ransomware, or configuration drift within minutes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POLICY -->
+<section id="policy">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 09 · Azure Policy</div><h2 class="sec-title">Governance <span class="gtext">Controls</span></h2></div>
+    <div class="pol-card anim">
+      <div class="pol-hd">
+        <div class="pol-icon">🚫</div>
+        <div>
+          <div class="pol-name" style="color:var(--red)">Deny-Delegation — Custom Azure Policy</div>
+          <div style="font-size:.77rem;color:var(--muted);margin-top:3px">Scope: RG-CityHR · Effect: Deny · Status: Active</div>
+        </div>
+      </div>
+      <p style="font-size:.88rem;color:var(--muted);line-height:1.78">A custom Azure Policy applied at the Resource Group level that <strong style="color:var(--red)">denies deployment of any resource</strong> tagged with <code style="color:var(--orange);background:rgba(245,158,11,.1);padding:1px 7px;border-radius:4px">Environment = Production</code>.</p>
+      <div class="pol-code">
+        <div style="color:var(--muted2);font-size:.6rem;margin-bottom:8px">// Policy Rule — JSON</div>
+        <div><span style="color:#a78bfa">"if"</span>: {</div>
+        <div style="padding-left:1.5rem"><span style="color:#60a5fa">"field"</span>: <span style="color:#c3e88d">"tags['Environment']"</span>,</div>
+        <div style="padding-left:1.5rem"><span style="color:#60a5fa">"equals"</span>: <span style="color:#c3e88d">"Production"</span></div>
+        <div>},</div>
+        <div style="margin-top:5px"><span style="color:#a78bfa">"then"</span>: { <span style="color:#60a5fa">"effect"</span>: <span style="color:var(--red)">"Deny"</span> }</div>
+      </div>
+      <div class="pol-chips">
+        <span class="pol-chip">🛑 Prevent Accidental Production Deployments</span>
+        <span class="pol-chip">🔒 Maintain Staging Isolation</span>
+        <span class="pol-chip">📋 Demonstrate Governance Controls</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY CHECKLIST -->
+<section id="security">
+  <div class="wrap">
+    <div class="anim"><div class="sec-label">// 10 · Security Checklist</div><h2 class="sec-title">Security <span class="gtext">Verified</span></h2><p class="sec-desc">All enterprise security requirements implemented and validated across the full infrastructure deployment.</p></div>
+    <div class="ck-grid">
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Network Segmentation</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Department Isolation</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Controlled VM Communication</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">NSG Traffic Filtering</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">RBAC Implementation</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Secure Storage Access</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">SAS-Based Temp Sharing</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Backup &amp; Disaster Recovery</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Governance Enforcement</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Least Privilege Model</span></div>
+      <div class="ck-item anim"><span class="ck-icon">✅</span><span class="ck-text">Enterprise Cloud Architecture</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-badges">
+    <span class="ft-badge">Microsoft Azure</span><span class="ft-badge">Azure VNet</span>
+    <span class="ft-badge">NSG</span><span class="ft-badge">Azure VMs</span>
+    <span class="ft-badge">Blob Storage</span><span class="ft-badge">Azure Backup</span>
+    <span class="ft-badge">Azure Policy</span><span class="ft-badge">Microsoft Entra ID</span>
+    <span class="ft-badge">Azure RBAC</span><span class="ft-badge">Recovery Services Vault</span>
+  </div>
+  <p class="ft-text">Deployed in East Asia · Resource Group: RG-CityHR · City HR Department</p>
+  <p class="ft-copy">// Employee Self-Service Portal · Enterprise Azure Cloud Infrastructure</p>
+</footer>
+
+<script>
+"use strict";
+
+/* ── PARTICLES ─────────────────────────────────────── */
+(function(){
+  var c = document.getElementById('pc');
+  var ctx = c.getContext('2d');
+  var W, H, dots = [];
+  function resize(){ W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  function Dot(){ this.reset(true); }
+  Dot.prototype.reset = function(init){
+    this.x = Math.random() * W;
+    this.y = init ? Math.random() * H : H + 8;
+    this.r = Math.random() * 1.6 + 0.3;
+    this.vy = Math.random() * 0.45 + 0.12;
+    this.vx = (Math.random() - 0.5) * 0.25;
+    var t = Math.random();
+    if(t < 0.55){ this.col = 'rgba(255,255,255,'; }
+    else if(t < 0.78){ this.col = 'rgba(0,212,255,'; }
+    else { this.col = 'rgba(0,120,212,'; }
+    this.a = Math.random() * 0.42 + 0.08;
+  };
+  Dot.prototype.tick = function(){
+    this.y -= this.vy; this.x += this.vx; this.a -= 0.0004;
+    if(this.y < -8 || this.a <= 0){ this.reset(false); }
+  };
+  Dot.prototype.draw = function(){
+    ctx.save(); ctx.globalAlpha = Math.max(0, this.a);
+    ctx.fillStyle = this.col + this.a + ')';
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  };
+  for(var i = 0; i < 130; i++){ dots.push(new Dot()); }
+  function loop(){
+    ctx.clearRect(0, 0, W, H);
+    for(var i = 0; i < dots.length; i++){ dots[i].tick(); dots[i].draw(); }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ── SCROLL FADE-IN ────────────────────────────────── */
+(function(){
+  var items = document.querySelectorAll('.anim');
+  function showAll(){ items.forEach(function(el){ el.classList.add('show'); }); }
+  if(!('IntersectionObserver' in window)){ showAll(); return; }
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('show'); } });
+  }, { threshold: 0.06 });
+  items.forEach(function(el){ obs.observe(el); });
+  setTimeout(showAll, 2000);
+})();
+
+/* ── LIGHTBOX ──────────────────────────────────────── */
+(function(){
+  var wrap = document.getElementById('archImgWrap');
+  var lb   = document.getElementById('arch-lightbox');
+  if(!wrap || !lb) return;
+  wrap.addEventListener('click', function(){ lb.classList.add('open'); });
+  lb.addEventListener('click',   function(){ lb.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ lb.classList.remove('open'); }
+  });
+})();
+
+</script>
+</body>
+</html>
